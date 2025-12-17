@@ -1,0 +1,9 @@
+open-meto:
+  endpoint: https://api.open-meteo.com
+  connectionTimeout: 2000
+  responseTimeout: 5000
+  readTimeout: 5000
+  writeTimeout: 5000
+  maxConnections: 100
+  maxIdleTime: 30000
+  maxLifeTime: 600000

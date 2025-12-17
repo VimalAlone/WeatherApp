@@ -1,0 +1,115 @@
+openapi: 3.0.3
+info:
+  title: Weather Report API
+  version: 1.0.0
+  description: API to fetch current temperature based on latitude and longitude.
+
+tags:
+  - name: Weather Report
+
+paths:
+  /weather:
+    get:
+      tags:
+        - Weather Report
+      summary: Get current temperature
+      description: Returns the current temperature for the given latitude and longitude.
+      parameters:
+        - $ref: '#/components/parameters/latitude'
+        - $ref: '#/components/parameters/longitude'
+      responses:
+        '200':
+          description: Current temperature response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/success-response"
+              example:
+                latitude: 52.52
+                longitude: 13.41
+                temperature: 3.5
+                llmResponse: "llm weather response"
+        '400':
+          description: Bad Request
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/error"
+              example:
+                requestId: "12345"
+                error_details:
+                  - issue: "Invalid latitude"
+                    action: "Provide a value between -90 and 90"
+        '500':
+          description: Internal Server Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/error"
+              example:
+                requestId: "67890"
+                error_details:
+                  - issue: "Unexpected server error"
+                    action: "Try again later"
+
+components:
+  parameters:
+    latitude:
+      in: query
+      name: latitude
+      required: true
+      schema:
+        type: number
+        format: float
+        minimum: -90
+        maximum: 90
+      description: Latitude of the location.
+
+    longitude:
+      in: query
+      name: longitude
+      required: true
+      schema:
+        type: number
+        format: float
+        minimum: -180
+        maximum: 180
+      description: Longitude of the location.
+
+  schemas:
+    success-response:
+      type: object
+      properties:
+        latitude:
+          type: number
+          format: float
+        longitude:
+          type: number
+          format: float
+        temperature:
+          type: number
+          format: float
+          description: Current temperature in Celsius.
+        llmResponse:
+          type: string
+          description: llm response
+
+    error:
+      type: object
+      properties:
+        requestId:
+          type: string
+          maxLength: 120
+          description: Unique ID for the Request
+        error_details:
+          type: array
+          items:
+            $ref: "#/components/schemas/errordetails"
+
+    errordetails:
+      type: object
+      properties:
+        issue:
+          type: string
+        action:
+          type: string

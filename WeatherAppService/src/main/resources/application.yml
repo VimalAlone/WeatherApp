@@ -1,0 +1,9 @@
+spring:
+  profiles:
+    active: local
+  ai:
+    openai:
+      api-key: <apikey>
+      chat:
+        options:
+          model: gpt-4.1

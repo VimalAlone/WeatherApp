@@ -1,0 +1,26 @@
+version: "3.9"
+
+services:
+  backend:
+    build:
+      context: ./WeatherAppService
+    container_name: weather-backend
+    ports:
+      - "8080:8080"
+    networks:
+      - weather-net
+
+  frontend:
+    build:
+      context: ./WeatherUi
+    container_name: weather-frontend
+    ports:
+      - "5173:5173"
+    depends_on:
+      - backend
+    networks:
+      - weather-net
+
+networks:
+  weather-net:
+    driver: bridge

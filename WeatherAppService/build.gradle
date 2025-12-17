@@ -1,0 +1,81 @@
+plugins {
+    id("java")
+    id("org.springframework.boot") version "3.3.2"
+    id("io.spring.dependency-management") version "1.1.5"
+    id("org.openapi.generator") version "7.8.0"
+}
+
+group = "com.example.weatherapp"
+version = "1.0.0"
+
+java {
+    sourceCompatibility = JavaVersion.VERSION_21
+}
+
+repositories {
+    mavenCentral()
+}
+
+configurations {
+    compileOnly{
+        extendsFrom configurations.annotationProcessor
+    }
+}
+
+dependencies {
+
+    implementation "org.openapitools:jackson-databind-nullable:0.2.6"
+    implementation "io.swagger.core.v3:swagger-annotations:2.2.22"
+
+    implementation "org.springframework.boot:spring-boot-starter-webflux"
+    implementation "org.springframework.boot:spring-boot-starter-logging"
+    implementation "org.springframework.boot:spring-boot-starter-validation"
+    implementation 'org.springframework.boot:spring-boot-starter-security'
+
+    implementation "org.springframework.ai:spring-ai-starter-model-openai:1.1.0"
+
+
+
+
+    testImplementation("org.springframework.boot:spring-boot-starter-test")
+
+    compileOnly "org.projectlombok:lombok:1.18.30"
+    annotationProcessor "org.projectlombok:lombok:1.18.30"
+}
+
+
+def configOption = [
+        useTags                 : "true",
+        interfaceOnly           : "true",
+        dateLibrary             : "java8",
+        library                 : "spring-boot",
+        reactive                : "true",
+        serializableModel       : "true",
+        java8                   : "true",
+        sortParamsByRequiredFlag: "false",
+        serializationLibrary    : "jackson",
+        sourceFolder            : "src/main/java",
+        useSpringBoot3          : "true",
+        containerDefaultToNull  : "true"
+]
+
+openApiGenerate {
+    generatorName = "spring"
+    inputSpec = "$rootDir/src/main/resources/api-spec/v1.yaml".toString()
+    outputDir = "$rootDir/build/generated-sources".toString()
+    apiPackage = "com.weatherapp.api"
+    modelPackage = "com.weatherapp.model"
+    generateApiTests = false
+    skipValidateSpec = true
+    configOptions = configOption
+}
+
+compileJava.dependsOn tasks.openApiGenerate
+
+sourceSets {
+    main{
+        java{
+            srcDir "$rootDir/build/generated-sources/src/main/java"
+        }
+    }
+}
